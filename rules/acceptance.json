@@ -1,0 +1,11 @@
+{
+  "standard": "ACI 318-19, section 26.12.3.1",
+  "source": "https://www.concrete.org/frequentlyaskedquestions.aspx?faqid=13",
+  "publisher": "American Concrete Institute, frequently asked question 13",
+  "read": "2026-12-31",
+  "cylinders": { "6x12": 2, "4x8": 3 },
+  "average_of": 3,
+  "low_until_psi": 5000,
+  "below_by_psi": 500,
+  "below_by_share": 0.1
+}

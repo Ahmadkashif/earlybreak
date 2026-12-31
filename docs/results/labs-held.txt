@@ -1,0 +1,43 @@
+held: 200 made-up labs for each rule of strength gain, 150 pours each
+
+World: gain is a share. 7400 pours, 634 came out under the specified strength
+  7 days is 70%                            mean error with under 10 finished pours  12.1%, with 10 or more  14.8%
+  the mix's average ratio                  mean error with under 10 finished pours  10.3%, with 10 or more  10.0%
+  the mix's average gain in psi            mean error with under 10 finished pours   9.1%, with 10 or more   7.6%
+  the mix's average, early break ignored   mean error with under 10 finished pours  10.3%, with 10 or more   8.6%
+  Earlybreak                               mean error with under 10 finished pours   7.0%, with 10 or more   6.5%
+  80% range held the result in 83%
+  Flag at a 30% chance or more: 585 flags (8% of pours), 315 of 634 low pours caught
+    as many flags by "7 days is 70%": 239 caught
+    as many flags by "the mix's average ratio": 269 caught
+    as many flags by "the mix's average gain in psi": 294 caught
+    as many flags by "the mix's average, early break ignored": 211 caught
+  chance said / came true: 1%/1% (4970)  9%/10% (1264)  22%/23% (581)  39%/44% (324)  61%/61% (187)  86%/77% (74)
+
+World: gain is a fixed amount in psi. 7400 pours, 621 came out under the specified strength
+  7 days is 70%                            mean error with under 10 finished pours  13.3%, with 10 or more  15.7%
+  the mix's average ratio                  mean error with under 10 finished pours  11.8%, with 10 or more  12.2%
+  the mix's average gain in psi            mean error with under 10 finished pours   9.0%, with 10 or more   7.3%
+  the mix's average, early break ignored   mean error with under 10 finished pours  10.3%, with 10 or more   8.8%
+  Earlybreak                               mean error with under 10 finished pours   6.2%, with 10 or more   5.7%
+  80% range held the result in 90%
+  Flag at a 30% chance or more: 736 flags (10% of pours), 392 of 621 low pours caught
+    as many flags by "7 days is 70%": 310 caught
+    as many flags by "the mix's average ratio": 341 caught
+    as many flags by "the mix's average gain in psi": 356 caught
+    as many flags by "the mix's average, early break ignored": 222 caught
+  chance said / came true: 1%/1% (4850)  9%/7% (1215)  21%/17% (599)  39%/36% (358)  61%/65% (281)  84%/80% (97)
+
+World: gain follows the square root. 7400 pours, 636 came out under the specified strength
+  7 days is 70%                            mean error with under 10 finished pours  14.4%, with 10 or more  14.6%
+  the mix's average ratio                  mean error with under 10 finished pours  10.9%, with 10 or more   7.9%
+  the mix's average gain in psi            mean error with under 10 finished pours   9.3%, with 10 or more   5.8%
+  the mix's average, early break ignored   mean error with under 10 finished pours  10.4%, with 10 or more   9.0%
+  Earlybreak                               mean error with under 10 finished pours   6.1%, with 10 or more   5.4%
+  80% range held the result in 88%
+  Flag at a 30% chance or more: 715 flags (10% of pours), 382 of 636 low pours caught
+    as many flags by "7 days is 70%": 275 caught
+    as many flags by "the mix's average ratio": 358 caught
+    as many flags by "the mix's average gain in psi": 379 caught
+    as many flags by "the mix's average, early break ignored": 261 caught
+  chance said / came true: 1%/0% (4831)  9%/7% (1215)  21%/23% (639)  39%/42% (358)  62%/63% (240)  84%/67% (117)

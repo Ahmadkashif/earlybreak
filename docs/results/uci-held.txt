@@ -1,0 +1,16 @@
+
+held: from the 3-day break, 60 mixes never seen, 61 others known
+  Earlybreak                                   mean error  11.4%  over 20% off:  22%
+  Earlybreak, no other mixes                   mean error  12.9%  over 20% off:  22%
+  rule of thumb (7 days is 70%, 3 days 45%)    mean error  20.7%  over 20% off:  48%
+  average ratio of the other mixes             mean error  35.0%  over 20% off:  73%
+  straight line through the other mixes        mean error  16.5%  over 20% off:  37%
+  80% range held the result in 80%
+
+held: from the 7-day break, 55 mixes never seen, 59 others known
+  Earlybreak                                   mean error   8.0%  over 20% off:   5%
+  Earlybreak, no other mixes                   mean error  13.7%  over 20% off:  25%
+  rule of thumb (7 days is 70%, 3 days 45%)    mean error  17.5%  over 20% off:  36%
+  average ratio of the other mixes             mean error  19.3%  over 20% off:  45%
+  straight line through the other mixes        mean error  11.4%  over 20% off:  18%
+  80% range held the result in 85%
