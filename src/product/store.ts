@@ -5,7 +5,7 @@ import { db } from "../server/db.ts";
 import { Oops } from "../server/errors.ts";
 import { standing, usage } from "../server/plans.ts";
 import type { Scoped } from "../server/scoped.ts";
-import { addDays, today, ZONES } from "./clock.ts";
+import { today, ZONES } from "./clock.ts";
 import { DECIDE, REPLY } from "./words.ts";
 
 export type Actor = { id: string; userName: string; data: Scoped; record: (action: string, subject?: string | null, before?: unknown, after?: unknown) => void };
@@ -15,7 +15,7 @@ export type MixRow = { id: string; code: string; supplier: string; fc: number; d
 export type PourRow = { id: string; project_id: string; mix_id: string; label: string; place: string; cast_on: string; size: Size; slump: number | null; air: number | null; temp: number | null; ticket: string; note: string; imported: number; decision: Decision | null; decision_note: string; decided_by: string | null; decided_at: string | null; created_at: string };
 export type CylinderRow = { id: string; pour_id: string; seq: number; age: number; broken_on: string | null; pounds: number | null; inches: number | null; psi: number | null; fracture: string; note: string; aside: string | null; by_name: string };
 export type SaidRow = { id: string; pour_id: string; on_day: string; age: number; psi: number; low: number; high: number; chance: number; thumb: number; ratio: number | null; known: number; later: number };
-export type NoticeRow = { id: string; pour_id: string; number: number; state: "open" | "answered" | "replaced" | "withdrawn"; shown: string; made_by: string; sent_to: string | null; sent_at: string | null; answer: Reply | null; answer_name: string | null; answer_note: string | null; answered_at: string | null; created_at: string };
+export type NoticeRow = { id: string; pour_id: string; number: number; state: "open" | "answered" | "replaced" | "withdrawn"; shown: string; made_by: string; sent_to: string | null; sent_at: string | null; answer: Reply | null; answer_name: string | null; answer_note: string | null; answered_at: string | null; /** The day of the answer, by the lab's clock. */ answered_on: string | null; created_at: string };
 
 export const DECISIONS = DECIDE;
 export type Decision = keyof typeof DECISIONS;
@@ -78,7 +78,7 @@ export function roomFor(ws: { id: string }, adding = 1) {
 /** A new set with its cylinders. */
 export function addPour(ws: Actor, v: z.infer<typeof NewPour>, imported = false): PourRow {
   const { ages, ...rest } = v, lab = labOf(ws.data); ws.data.get("project", v.project_id, "That project"); const m = ws.data.get<MixRow>("mix", v.mix_id, "That mix");
-  if (!imported && v.cast_on > addDays(today(lab.timezone), 1)) throw new Oops(400, "The cast date is in the future.");
+  if (!imported && v.cast_on > today(lab.timezone)) throw new Oops(400, "The cast date is in the future.");
   if (taken(ws, v.project_id, v.label)) throw new Oops(409, `This project already has a set ${v.label}.`);
   return db().transaction(() => { const p = ws.data.insert<PourRow>("pour", { size: lab.size, ...rest, imported }); (ages ?? agesOf(lab).map(a => (a === 28 ? m.design_age : a))).forEach((age, seq) => ws.data.insert("cylinder", { pour_id: p.id, seq: seq + 1, age })); return p; })();
 }

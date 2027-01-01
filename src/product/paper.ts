@@ -31,7 +31,7 @@ class Paper {
   async done() { return (await this.doc.save()) as Uint8Array<ArrayBuffer>; }
 }
 
-export async function noticePdf(number: number, x: Shown, answer?: { name: string; at: string; answer: Reply; note: string }): Promise<Uint8Array<ArrayBuffer>> {
+export async function noticePdf(number: number, x: Shown, answer?: { name: string; on: string; answer: Reply; note: string }): Promise<Uint8Array<ArrayBuffer>> {
   const d = await Paper.start(`Early strength notice ${number}`, `${x.lab.name}, early strength notice ${number}, ${date(x.made)}`), n = (v: number) => v.toLocaleString("en-US");
   d.p.drawRectangle({ x: 0, y: page[1] - 8, width: page[0], height: 8, color: WATER });
   d.text(x.short >= 0.5 ? `Set ${x.set} will probably end short of ${n(x.fc)} psi` : `Set ${x.set} may end short of ${n(x.fc)} psi`, 0, 21, { bold: true }); d.y -= 6;
@@ -48,6 +48,6 @@ export async function noticePdf(number: number, x: Shown, answer?: { name: strin
   row(`Forecast for the ${x.T}-day test`, psi(x.psi), true); row("Eight times out of ten between", `${n(Math.round(x.low / 10) * 10)} and ${psi(x.high)}`); row(`Chance that it is under ${n(x.fc)} psi`, pct(x.short), true); row(`Chance that it is under ${n(x.floor)} psi, the limit for one test`, pct(x.under)); if (x.average !== null) row(`Chance that three tests in a row average under ${n(x.fc)} psi`, pct(x.average));
   d.y -= 4; d.text(`The forecast rests on ${x.pours} finished ${x.pours === 1 ? "pour" : "pours"} of this mix${x.pours < 5 ? " and on this lab's other mixes. With so few, take it as a hint" : ", broken by this lab"}. The next deciding test is due on ${date(x.due)}.`, 0, 10); d.y -= 4;
   if (x.plan || x.planNote || x.note) { d.room(60); d.y -= 6; d.put("What the lab plans", 0, 13, { bold: true }); d.y -= 18; if (x.plan) d.text(`${DECISIONS[x.plan]}.`, 0, 10.5); for (const l of [x.planNote, x.note].filter(Boolean).join("\n").split(/\n+/).filter(Boolean)) d.text(l, 0, 10.5); d.text(x.spares ? `${x.spares} spare ${x.spares === 1 ? "cylinder is" : "cylinders are"} still in the curing room.` : "There is no spare cylinder left.", 0, 10.5); }
-  if (answer) { d.room(60); d.y -= 6; d.put(`Answer from ${answer.name}, ${date(answer.at)}`, 0, 13, { bold: true, width: W }); d.y -= 18; d.text(`${REPLIES[answer.answer]}.`, 0, 10.5); if (answer.note) for (const l of answer.note.split(/\n+/)) d.text(l, 0, 10.5); }
+  if (answer) { d.room(60); d.y -= 6; d.put(`Answer from ${answer.name}, ${date(answer.on)}`, 0, 13, { bold: true, width: W }); d.y -= 18; d.text(`${REPLIES[answer.answer]}.`, 0, 10.5); if (answer.note) for (const l of answer.note.split(/\n+/)) d.text(l, 0, 10.5); }
   d.room(80); d.y -= 8; d.text(STATEMENT(x), 0, 10.5, { bold: true }); d.y -= 2; d.text(ruleText(x), 0, 9, { color: SOFT }); d.y -= 6; d.text([x.lab.name, x.lab.address, x.lab.phone, x.lab.email].filter(Boolean).join(", "), 0, 9.5, { color: SOFT }); return d.done();
 }

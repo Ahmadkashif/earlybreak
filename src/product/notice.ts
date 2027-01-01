@@ -5,7 +5,7 @@ import { type Break, forecast, type Known } from "../engine/forecast.ts";
 import { db } from "../server/db.ts";
 import { Oops } from "../server/errors.ts";
 import type { Scoped } from "../server/scoped.ts";
-import { nowIso } from "./clock.ts";
+import { nowIso, today } from "./clock.ts";
 import { standings } from "./outlook.ts";
 import { type Actor, breaksOf, type Decision, every, type NoticeRow, open, type Reply, REPLIES, testOf } from "./store.ts";
 
@@ -32,7 +32,8 @@ export const noticesOf = (data: Scoped, pour?: string) => data.list<NoticeRow>("
 export const Answer = z.object({ answer: z.enum(Object.keys(REPLIES) as [Reply, ...Reply[]], { error: "Choose one of the answers" }), name: z.string().trim().min(1, "Write your name").max(100), note: z.string().trim().max(2000).default("") });
 export function answerNotice(workspace: string, n: NoticeRow, a: z.infer<typeof Answer>) {
   if (n.state === "replaced") throw new Oops(409, "There is a newer notice for this pour. Ask the lab for its link."); if (n.state === "withdrawn") throw new Oops(409, "The lab has withdrawn this notice.");
-  db().prepare("update notice set state = 'answered', answer = ?, answer_name = ?, answer_note = ?, answered_at = ? where id = ? and workspace_id = ?").run(a.answer, a.name, a.note, nowIso(), n.id, workspace);
+  const zone = (db().prepare("select timezone from lab where workspace_id = ?").get(workspace) as { timezone: string } | undefined)?.timezone ?? "America/New_York";
+  db().prepare("update notice set state = 'answered', answer = ?, answer_name = ?, answer_note = ?, answered_at = ?, answered_on = ? where id = ? and workspace_id = ?").run(a.answer, a.name, a.note, nowIso(), today(zone), n.id, workspace);
 }
 export const STATEMENT = (s: Pick<Shown, "T">) => `This is a forecast, not a test result. The ${s.T}-day test decides whether the concrete is accepted. Nothing here says that a structure is safe to load, or that it is not.`;
 export const ruleText = (s: Pick<Shown, "fc" | "floor">) => `${rule.standard}: the average of any three tests in a row must be at least ${s.fc.toLocaleString("en-US")} psi, and no single test may be under ${s.floor.toLocaleString("en-US")} psi.`;
