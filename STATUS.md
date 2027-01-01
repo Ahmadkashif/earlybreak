@@ -22,7 +22,7 @@ Run on 2027-01-01 from a clean copy with a fresh install.
 
 | Test | Result |
 |---|---|
-| Engine and API, `npm test` | 109 passed in 15 files |
+| Engine and API, `npm test` | 111 passed in 16 files |
 | Browser, `npm run test:e2e` | 12 passed: 6 on a laptop, 6 on a 360 px phone |
 | Accessibility, axe WCAG 2.1 AA | nothing found on any page |
 | `npm audit` | 0 known problems |
