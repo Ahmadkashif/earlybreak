@@ -77,6 +77,8 @@ test("a lab's first pour: the old log, a set by phone, the load, the decision, t
   await expect(theirs.getByRole("heading", { name: "Join Harrow Testing" })).toBeVisible(); await checkPage(theirs);
   await theirs.getByLabel("Your name").fill("Guest"); await theirs.getByLabel("Password").fill(password); await theirs.getByRole("button", { name: "Create account and join" }).click();
   await theirs.waitForURL("**/app"); await expect(theirs.getByRole("link", { name: /Set 913/ }).first()).toBeVisible();
+  await theirs.goto(set); await theirs.getByText("Change this set", { exact: true }).click(); await expect(theirs.getByText("This set had a break, a decision or a notice. Only an owner can delete it. Ask Owner.")).toBeVisible(); await expect(theirs.getByRole("button", { name: "Delete set" })).toHaveCount(0);
+  await theirs.getByRole("button", { name: "Change cylinder 1" }).click(); await theirs.getByRole("button", { name: "Undo the break" }).click(); await theirs.getByRole("button", { name: "Type or change cylinder 1" }).click(); await expect(theirs.getByText("It was broken once. Only an owner can remove it. Ask Owner.")).toBeVisible(); await expect(theirs.getByRole("button", { name: "Remove this cylinder" })).toHaveCount(0); await checkPage(theirs);
   await theirs.goto("/app/lab"); await expect(theirs.getByText("Only owners can change this.")).toBeVisible(); await theirs.goto("/app/settings"); await expect(theirs.getByRole("button", { name: "Delete workspace" })).toHaveCount(0); await theirs.context().close();
 
   // forget the password, come back, and the work is still there

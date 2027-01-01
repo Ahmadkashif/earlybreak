@@ -15,13 +15,14 @@ Version 0.1, 2027-01-01. Each acceptance criterion in `docs/PRODUCT.md`, with it
 | 9 | The score is honest | The Score page keeps forecasts made at the time apart from those worked out afterwards; `tests/api/breaks.test.ts` |
 | 10 | Works for a stranger | `tests/e2e/journey.spec.ts` at 360 px and 1280 px, with axe on every page |
 | 11 | Private | `tests/api/isolation.test.ts`, every address with an id; `tests/api/share.test.ts` for the engineer's link |
+| 12 | Results are safe | `tests/api/finished.test.ts`: once a cylinder is broken, or a set has a decision or a notice, only an owner can delete it, also after an undo. An engineer's earlier answer stays in the history; the browser journey as a member |
 
 ## Test results
 Run on 2027-01-01 from a clean copy with a fresh install.
 
 | Test | Result |
 |---|---|
-| Engine and API, `npm test` | 105 passed in 14 files |
+| Engine and API, `npm test` | 109 passed in 15 files |
 | Browser, `npm run test:e2e` | 12 passed: 6 on a laptop, 6 on a 360 px phone |
 | Accessibility, axe WCAG 2.1 AA | nothing found on any page |
 | `npm audit` | 0 known problems |
@@ -38,6 +39,7 @@ Run on 2027-01-01 from a clean copy with a fresh install.
 - It misses low pours. In the made-up labs it found 50% to 63% of them.
 - A new mix has little to learn from. The figures for made-up labs are for ten or more finished pours.
 - US units and the US rule only.
+- A break that was undone before this version is marked from the history, which names a set by its number. When two sets had the same number, a member can still delete them if nothing else is on file.
 - In the sample lab, the history page shows the time the sample was made, not the made-up dates of its decisions.
 - Stripe and outgoing mail were tested with stand-ins, not with live accounts.
 - The Docker file has not been built for this product.

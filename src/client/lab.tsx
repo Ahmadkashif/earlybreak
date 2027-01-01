@@ -26,8 +26,8 @@ function DueRow({ s, on, by }: { s: DueSet; on: string; by: "load" | "psi" }) {
 }
 
 export interface Cyl { id: string; seq: number; age: number; broken_on: string | null; pounds: number | null; psi: number | null; fracture: string; note: string; aside: string | null; by_name: string; when: string }
-/** One cylinder on the page of its set: change, set aside, undo. */
-export function CylinderEdit({ c, T, today, fractures }: { c: Cyl; T: number; today: string; fractures: readonly string[] }) {
+/** One cylinder on the page of its set: change, set aside, undo. `ask` says who can remove it, when this person can't. */
+export function CylinderEdit({ c, ask, T, today, fractures }: { c: Cyl; ask: string | null; T: number; today: string; fractures: readonly string[] }) {
   const [open, setOpen] = useState(false), patch = (v: object) => send(`/api/cylinders/${c.id}`, v, "PATCH").then(again), name = `cylinder ${c.seq}`;
   if (!open) return <button type="button" className="plain" aria-label={`${c.psi === null ? "Type or change" : "Change"} ${name}`} onClick={() => setOpen(true)}>{c.psi === null ? "Type or change" : "Change"}</button>;
   return <div className="cyledit" role="group" aria-label={name}>
@@ -38,7 +38,8 @@ export function CylinderEdit({ c, T, today, fractures }: { c: Cyl; T: number; to
     {c.psi === null ? <Form button="Save age" action={v => patch({ age: v.age })}><Select label="Break it at" name="age" value={String(c.age)} options={[...new Set([0, 3, 7, 14, 21, T, 56, 90, c.age])].sort((a, b) => a - b).map(a => [String(a), a ? `${a} days` : "Not planned, a spare"])} /></Form>
       : c.aside ? <p><button type="button" className="plain" onClick={() => patch({ aside: null })}>Count this cylinder again</button></p>
       : <Form button="Don't count it" action={v => patch({ aside: v.aside })}><Field label="Reason not to count this cylinder" name="aside" maxLength={200} placeholder="Chipped end, bad cap" hint="It stays on file with the reason and your name." /></Form>}
-    <p className="acts">{c.psi !== null && <button type="button" className="plain" onClick={() => patch({ undo: true })}>Undo the break</button>}{c.psi === null && <button type="button" className="plain" onClick={() => send(`/api/cylinders/${c.id}`, {}, "DELETE").then(again)}>Remove this cylinder</button>}<button type="button" className="plain" onClick={() => setOpen(false)}>Close</button></p>
+    {c.psi === null && ask && <p className="hint">{ask}</p>}
+    <p className="acts">{c.psi !== null && <button type="button" className="plain" onClick={() => patch({ undo: true })}>Undo the break</button>}{c.psi === null && !ask && <button type="button" className="plain" onClick={() => send(`/api/cylinders/${c.id}`, {}, "DELETE").then(again)}>Remove this cylinder</button>}<button type="button" className="plain" onClick={() => setOpen(false)}>Close</button></p>
   </div>;
 }
 export function DecideForm({ id, decision, note }: { id: string; decision: string | null; note: string }) {
