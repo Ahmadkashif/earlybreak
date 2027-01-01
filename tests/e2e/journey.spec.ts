@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
+import { addDays, today } from "../../src/product/clock";
 import { pdfText } from "../pdf";
 import { checkPage, lastMail, linkIn, newEmail, openMenu, password, signIn, signUp } from "./helpers";
 
@@ -12,7 +13,8 @@ const APP = ["/app", "/app/breaks", "/app/new", "/app/paste", "/app/mixes", "/ap
 const sample = async (page: Page) => { await page.goto("/"); await page.getByRole("button", { name: "Open the sample lab" }).click(); await page.waitForURL("**/app"); };
 const openAll = (page: Page) => page.evaluate(() => document.querySelectorAll("main details").forEach(d => { (d as HTMLDetailsElement).open = true; }));
 const saved = async (page: Page, name: string) => { const d = page.waitForEvent("download"); await page.getByRole("link", { name, exact: true }).click(); return readFileSync(await (await d).path()); };
-const ago = (n: number) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
+// The days go by New York, where a new workspace starts.
+const ago = (n: number) => addDays(today("America/New_York"), -n);
 /** An old log: ten finished pours that gain about half from day 7, and one that waits. */
 const LOG = ["Set\tProject\tMix\tf'c\tDate cast\tLocation\t7-day\t28-day", ...Array.from({ length: 10 }, (_, i) => { const seven = 2900 + ((i * 370) % 500), end = Math.round((seven * 1.5) / 10) * 10; return `${901 + i}\tQuay Street Offices\t4000-B\t4000\t${ago(120 - i * 8)}\tFooting ${i + 1}\t${seven}\t${end - 60} / ${end} / ${end + 60}`; }), `911\tQuay Street Offices\t4000-B\t4000\t${ago(3)}\tLevel 1 slab\t\t`, "912\tQuay Street Offices\t4000-B\tstrong\tsometime\t\t\t"].join("\n");
 
