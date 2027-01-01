@@ -83,16 +83,16 @@ export function addPour(ws: Actor, v: z.infer<typeof NewPour>, imported = false)
   return db().transaction(() => { const p = ws.data.insert<PourRow>("pour", { size: lab.size, ...rest, imported }); (ages ?? agesOf(lab).map(a => (a === 28 ? m.design_age : a))).forEach((age, seq) => ws.data.insert("cylinder", { pour_id: p.id, seq: seq + 1, age })); return p; })();
 }
 export const taken = (ws: { id: string }, project: string, label: string, but = "") => !!db().prepare("select 1 from pour where workspace_id = ? and project_id = ? and lower(label) = lower(?) and id <> ?").get(ws.id, project, label, but);
-/** The columns to write for a result. */
+/** The columns to write for a result. A day that is saved already is not checked against today again: after a move to a zone further west it can still be to come. */
 export function resultOf(p: PourRow, c: CylinderRow, v: z.infer<typeof BreakIn>, now: string, by: string): Partial<CylinderRow> {
   if (v.undo) return { broken_on: null, pounds: null, inches: null, psi: null, fracture: "", note: "", aside: null, by_name: "" };
   const out: Partial<CylinderRow> = {}; for (const k of ["fracture", "note", "aside"] as const) if (v[k] !== undefined) out[k] = (k === "aside" ? v[k] || null : v[k]) as never;
   if (v.age !== undefined) { if (c.psi !== null && v.age !== c.age) throw new Oops(409, "This cylinder is broken already. Undo the result first."); out.age = v.age; }
   const pounds = v.pounds ?? null, psi = v.psi ?? null;
   if (pounds !== null || psi !== null) {
-    const on = v.broken_on ?? c.broken_on ?? now; if (on < p.cast_on || on === p.cast_on) throw new Oops(400, "A cylinder can't be broken before the day after it was cast."); if (on > now) throw new Oops(400, "That day has not come yet.");
+    const on = v.broken_on ?? c.broken_on ?? now; if (on < p.cast_on || on === p.cast_on) throw new Oops(400, "A cylinder can't be broken before the day after it was cast."); if (on !== c.broken_on && on > now) throw new Oops(400, "That day has not come yet.");
     const inches = v.inches ?? c.inches ?? null, d = inches ?? (p.size === "4x8" ? 4 : 6), got = pounds !== null ? stress(pounds, d) : Math.round(psi! / 10) * 10; if (got < 100 || got > 30_000) throw new Oops(400, `That load gives ${got.toLocaleString("en-US")} psi for a ${p.size.replace("x", " x ")} cylinder. Check the load and the size.`);
     Object.assign(out, { broken_on: on, pounds, inches, psi: got, by_name: by });
-  } else if (c.psi !== null && (v.broken_on || v.inches !== undefined)) { const on = v.broken_on ?? c.broken_on!; if (on <= p.cast_on || on > now) throw new Oops(400, "Check the date of the break."); Object.assign(out, { broken_on: on, inches: v.inches ?? null, ...(c.pounds !== null && { psi: stress(c.pounds, v.inches ?? (p.size === "4x8" ? 4 : 6)) }) }); }
+  } else if (c.psi !== null && (v.broken_on || v.inches !== undefined)) { const on = v.broken_on ?? c.broken_on!; if (on <= p.cast_on || (on !== c.broken_on && on > now)) throw new Oops(400, "Check the date of the break."); Object.assign(out, { broken_on: on, inches: v.inches ?? null, ...(c.pounds !== null && { psi: stress(c.pounds, v.inches ?? (p.size === "4x8" ? 4 : 6)) }) }); }
   return out;
 }

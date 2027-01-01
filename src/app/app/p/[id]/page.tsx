@@ -16,7 +16,7 @@ export const metadata: Metadata = { title: "Set" };
 const N = (v: number) => v.toLocaleString("en-US");
 export default async function Page({ params }: PageProps<"/app/p/[id]">) {
   const { id } = await params, ws = await pageWorkspace(), pour = ws.data.find<PourRow>("pour", id); if (!pour) notFound();
-  const f = open(ws.data), s = standings(f, p => p.id === id)[0], { mix: m, project, test, judged, early } = s, T = m.design_age, floor = floorOf(m.fc), age = days(pour.cast_on, f.now), notices = noticesOf(ws.data, id), said = ws.data.list<SaidRow>("said", { where: { pour_id: id }, order: "on_day", ...every }), last = early.at(-1);
+  const f = open(ws.data), s = standings(f, p => p.id === id)[0], { mix: m, project, test, judged, early } = s, T = m.design_age, floor = floorOf(m.fc), age = Math.max(0, days(pour.cast_on, f.now)), notices = noticesOf(ws.data, id), said = ws.data.list<SaidRow>("said", { where: { pour_id: id }, order: "on_day", ...every }), last = early.at(-1);
   const n = needed(pour.size), at = Math.max(age, (last?.age ?? 0) + 2, 14), more = !test && last && at < T - 2 ? another(s.known, early, at, n) : null, others = f.pours.filter(p => p.mix_id === m.id && p.id !== id).length, line = f.pours.filter(p => p.project_id === pour.project_id && p.mix_id === pour.mix_id), three = line.slice(Math.max(0, line.findIndex(p => p.id === id) - 2), line.findIndex(p => p.id === id));
   return (
     <>
