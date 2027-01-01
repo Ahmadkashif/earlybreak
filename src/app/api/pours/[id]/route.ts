@@ -2,6 +2,7 @@ import { api } from "@/server/api";
 import { db } from "@/server/db";
 import { Oops } from "@/server/errors";
 import { nowIso, today } from "@/product/clock";
+import { assertCanDelete } from "@/product/finished";
 import { earlyDays, keep, standings } from "@/product/outlook";
 import { type CylinderRow, labOf, type MixRow, open, PourChange, type PourRow, taken } from "@/product/store";
 export const GET = api(({ ws, params }) => {
@@ -18,4 +19,4 @@ export const PATCH = api(async ({ ws, params, body }) => {
   if ((v.cast_on && v.cast_on !== old.cast_on) || (v.mix_id && v.mix_id !== old.mix_id)) { const f = open(ws.data), p = f.pours.find(x => x.id === pour.id)!, cyl = f.cylinders.get(p.id) ?? []; db().transaction(() => { db().prepare("delete from said where workspace_id = ? and pour_id = ?").run(ws.id, p.id); if (v.mix_id && v.mix_id !== old.mix_id) { const was = ws.data.get<MixRow>("mix", old.mix_id).design_age, T = f.mixes.get(p.mix_id)!.design_age; if (was !== T) for (const c of cyl) if (c.age === was && c.psi === null) ws.data.update("cylinder", c.id, { age: T }); } const g = open(ws.data); keep(ws.data, g, p, earlyDays(p, g.mixes.get(p.mix_id)!, g.cylinders.get(p.id) ?? [])); })(); }
   ws.record(decided ? "pour.decided" : "pour.changed", `Set ${pour.label}`, pick(old), pick(pour)); return { pour };
 });
-export const DELETE = api(({ ws, params }) => { const p = ws.data.remove<PourRow>("pour", params.id, "That pour"); ws.record("pour.deleted", `Set ${p.label}`); });
+export const DELETE = api(({ ws, params }) => { const p = ws.data.get<PourRow>("pour", params.id, "That pour"); assertCanDelete(ws, p, "This set had a break, a decision or a notice."); ws.data.remove("pour", p.id); ws.record("pour.deleted", `Set ${p.label}`); });
